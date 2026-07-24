@@ -1,0 +1,153 @@
+---
+title: "Claude Code CLI Subcommands Reference"
+sidebarTitle: "Subcommands"
+description: "Reference for all claude CLI subcommands: agents, ultrareview, plugin, mcp, auth, setup-token, doctor, project, and update."
+---
+
+Beyond the main `claude` interactive session, the CLI provides subcommands for managing background agents, running code reviews, installing plugins, configuring MCP servers, and maintaining your installation. This page covers every available subcommand with usage examples.
+
+## claude agents
+
+Monitor and control background agent tasks that were launched asynchronously in a session.
+
+```bash
+# List all running background agents
+claude agents
+
+# Stop a specific agent
+claude agents stop <ID>
+
+# View logs for an agent
+claude agents logs <ID>
+```
+
+Background agents appear in the list with their ID, runtime duration, and current status. Use the ID from this list with `stop` and `logs`.
+
+## claude ultrareview
+
+Run a cloud-powered multi-agent static code review on your current branch, a specific branch, or a GitHub PR.
+
+```bash
+# Review current branch vs. main
+claude ultrareview
+
+# Review against a specific base branch
+claude ultrareview --base develop
+
+# Review a specific PR
+claude ultrareview 42
+claude ultrareview https://github.com/org/repo/pull/42
+```
+
+Ultrareview performs deep static analysis and security auditing using multiple coordinated agents. Results are printed directly to your terminal.
+
+## claude plugin
+
+Install, uninstall, and manage Claude Code plugins and skills.
+
+```bash
+# List installed plugins
+claude plugin list
+
+# Install a plugin (local directory, ZIP, or URL)
+claude plugin install ./my-plugin
+claude plugin install plugin.zip
+claude plugin install https://example.com/plugin.zip
+
+# Uninstall a plugin
+claude plugin uninstall my-plugin
+
+# Enable or disable a plugin
+claude plugin enable my-plugin
+claude plugin disable my-plugin
+```
+
+You can also manage plugins interactively from within a session using the `/plugin` slash command.
+
+## claude mcp
+
+Configure and manage Model Context Protocol (MCP) server connections.
+
+```bash
+# List all configured MCP servers and their status
+claude mcp list
+
+# Interactively edit your .mcp.json configuration
+claude mcp configure
+
+# Import servers from Claude Desktop's config
+claude mcp add-from-claude-desktop
+
+# Authenticate with a server that requires credentials
+claude mcp login my-server
+claude mcp logout my-server
+```
+
+MCP connections extend Claude Code with external data sources and tools — for example, reading GitHub issues, querying a database, or accessing internal documentation.
+
+## claude auth
+
+View and manage authentication credentials and session identity.
+
+```bash
+claude auth
+```
+
+Displays your current identity, authentication provider, and session status. Use this to verify credentials before running automated pipelines, or to check which account is active in a multi-account setup.
+
+## claude setup-token
+
+Authenticate in headless environments (servers, CI runners, Docker containers) using a long-lived token instead of browser login.
+
+```bash
+claude setup-token
+```
+
+You will be prompted to enter a token generated from your Anthropic account. This token is stored securely and used for all subsequent `claude` invocations on the machine.
+
+## claude doctor
+
+Run a health check on your Claude Code installation.
+
+```bash
+claude doctor
+```
+
+Checks:
+- Binary and dependency versions
+- Network connectivity to Anthropic APIs
+- Authentication status
+- MCP engine health
+- Available updates
+
+Run `claude doctor` first whenever something isn't working as expected.
+
+## claude project
+
+View and manage the local project context cache.
+
+```bash
+claude project
+```
+
+Shows the current project's fingerprint, cached context state, and associated metadata. Use this to diagnose unexpected project detection issues.
+
+## claude update
+
+Update Claude Code to the latest stable release.
+
+```bash
+claude update
+```
+
+Also available as `claude upgrade`. Downloads and installs the latest version automatically.
+
+## claude auto-mode
+
+Debug and inspect Auto Mode classifier rules.
+
+```bash
+claude auto-mode
+```
+
+Displays the current Auto Mode classification rules and lets you test how specific shell commands would be classified (allowed automatically vs. requiring approval).

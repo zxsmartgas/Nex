@@ -1,0 +1,118 @@
+---
+title: "Install Claude Code on macOS, Linux, and Windows"
+sidebarTitle: "Installation"
+description: "Install Claude Code using the official installer script or package manager. Covers macOS, Linux, Windows, and WSL2 setup with system requirements."
+---
+
+Claude Code is distributed as a native binary through official installer scripts and package managers. The npm global install path is deprecated — use the installers below for the best experience. This page walks you through installing Claude Code on every supported platform and verifying your installation.
+
+## System Requirements
+
+| Platform | Requirement |
+|---|---|
+| macOS | macOS 12 (Monterey) or later |
+| Linux | Any modern 64-bit distro (glibc 2.17+) |
+| Windows | Windows 10/11 with PowerShell 5.1+, or WSL2 |
+
+<Note>
+On Windows, Anthropic recommends running Claude Code inside **WSL2** for the best shell compatibility. Native Windows via Git Bash is supported but may have limitations with some shell commands.
+</Note>
+
+## Install
+
+<Tabs>
+  <Tab title="macOS / Linux">
+    Run the official installer script:
+
+    ```bash
+    curl -fsSL https://claude.ai/install.sh | bash
+    ```
+
+    Or install via Homebrew:
+
+    ```bash
+    brew install --cask claude-code
+    ```
+  </Tab>
+  <Tab title="Windows (PowerShell)">
+    Run in PowerShell:
+
+    ```powershell
+    irm https://claude.ai/install.ps1 | iex
+    ```
+
+    Or install via winget:
+
+    ```powershell
+    winget install Anthropic.ClaudeCode
+    ```
+  </Tab>
+  <Tab title="WSL2 (Recommended for Windows)">
+    Inside your WSL2 terminal, use the Linux installer:
+
+    ```bash
+    curl -fsSL https://claude.ai/install.sh | bash
+    ```
+
+    WSL2 provides full shell compatibility and is the recommended Windows environment.
+  </Tab>
+</Tabs>
+
+## Verify Your Installation
+
+After installing, confirm that Claude Code is available and healthy:
+
+```bash
+claude doctor
+```
+
+This command checks your installation, credentials, network connectivity, and MCP engine health. You should see all checks pass before proceeding.
+
+To check your installed version:
+
+```bash
+claude --version
+```
+
+## Update Claude Code
+
+Keep Claude Code up to date with:
+
+```bash
+claude update
+```
+
+This downloads and installs the latest stable release automatically.
+
+## Uninstall
+
+To remove Claude Code from your system, run the uninstall command for your platform:
+
+<Tabs>
+  <Tab title="macOS / Linux">
+    ```bash
+    claude uninstall
+    ```
+    Or, if installed via Homebrew:
+    ```bash
+    brew uninstall --cask claude-code
+    ```
+  </Tab>
+  <Tab title="Windows">
+    ```powershell
+    # Via winget
+    winget uninstall Anthropic.ClaudeCode
+    ```
+  </Tab>
+</Tabs>
+
+## Next Steps
+
+<CardGroup cols={2}>
+  <Card title="Authentication" icon="key" href="/authentication">
+    Connect Claude Code to your Anthropic account or enterprise cloud provider.
+  </Card>
+  <Card title="Core Concepts" icon="lightbulb" href="/concepts/claude-md">
+    Learn about CLAUDE.md, settings, and permissions before your first session.
+  </Card>
+</CardGroup>

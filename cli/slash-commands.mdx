@@ -1,0 +1,103 @@
+---
+title: "Claude Code Slash Commands: In-Session Control Reference"
+sidebarTitle: "Slash Commands"
+description: "Complete reference for all Claude Code slash commands. Control sessions, switch models, review code, manage agents, and track costs — all from inside a running session."
+---
+
+Slash commands are typed directly into the Claude Code prompt input to control your session without leaving the terminal. They let you switch models, clear context, review code changes, manage background agents, monitor costs, and much more — all without restarting. This page is the complete reference for every available slash command.
+
+## Session & Context
+
+| Command | Aliases | What it does |
+|---|---|---|
+| `/clear` | `/reset`, `/new` | Clears the current conversation history and starts a fresh context |
+| `/compact` | — | Compresses conversation history into a summary, freeing up token space |
+| `/context` | — | Shows a visual breakdown of current context window usage |
+| `/rewind` | — | Rolls back the conversation to a previous turn, undoing recent changes |
+| `/fork` | — | Creates an independent background session (fork) from the current state |
+| `/btw` | — | Opens a temporary side-conversation that doesn't affect the main history |
+| `/export` | — | Exports the current conversation history to a file |
+| `/status` | — | Shows current session status: model, account, provider, and billing |
+| `/exit` | `/quit` | Safely exits the Claude Code session |
+
+### /compact
+
+Use `/compact` when your session has been running long and responses start slowing down. Claude Code will distill the history into a condensed summary and continue from there. Run `/context` first to see how much of your token budget is used.
+
+### /rewind
+
+If Claude Code made an incorrect change or went in the wrong direction, `/rewind` lets you step back through the conversation to a point before the mistake. After rewinding, you can give different instructions.
+
+### /fork
+
+`/fork` creates a new, independent background session based on your current session state. Useful for trying a risky approach without affecting your main session. To create an inline subtask instead, use `/subtask`.
+
+## Model & Configuration
+
+| Command | Arguments | What it does |
+|---|---|---|
+| `/model` | `<model-name>` | Switches the active model (e.g., `sonnet`, `opus`, `fable`) |
+| `/effort` | `low\|medium\|high\|xhigh\|max\|ultracode` | Sets reasoning depth and workflow configuration |
+| `/fast` | `on\|off` | Toggles fast mode for quick, low-latency responses |
+| `/config` | — | Opens the interactive settings panel |
+| `/theme` | — | Switches the terminal color theme |
+| `/sandbox` | `on\|off` | Enables or disables the command execution sandbox |
+| `/permissions` | — | Opens the permissions configuration panel |
+| `/login` | — | Initiates re-authentication |
+| `/logout` | — | Signs out the current account |
+
+### /effort levels
+
+| Level | Best for |
+|---|---|
+| `low` | Quick lookups, simple formatting tasks |
+| `medium` | Standard development tasks |
+| `high` | Complex logic, architecture decisions |
+| `xhigh` | Deep analysis, large refactors |
+| `max` | Maximum reasoning depth |
+| `ultracode` | Sets `xhigh` reasoning **and** enables Dynamic Workflow orchestration for the entire session |
+
+<Tip>
+Use `/effort ultracode` when working on tasks that benefit from parallel subagent execution (large codebases, comprehensive test writing, full-project audits). Note: this mode is session-wide and increases token usage significantly. Return to normal with `/effort high`.
+</Tip>
+
+## Code Review & Security
+
+| Command | What it does |
+|---|---|
+| `/diff` | Shows an interactive diff of all current workspace changes |
+| `/review` | Asks Claude Code to review your current changes for quality and logic issues |
+| `/security-review` | Runs a security-focused audit on the current workspace (hardcoded secrets, injection vulnerabilities) |
+| `/pr-comments` | Fetches and displays review comments from an associated GitHub PR |
+| `/code-review` | Triggers a background code review subagent (asynchronous, doesn't pollute main history) |
+| `/verify` | Manually triggers the project verification skill |
+
+## Project & Orchestration
+
+| Command | What it does |
+|---|---|
+| `/init` | Scans the project and auto-generates `CLAUDE.md` |
+| `/memory` | Views and edits the current project memory (`CLAUDE.md`) |
+| `/agents` | Lists and manages background subagent tasks |
+| `/tasks` | Monitors long-running background commands |
+| `/workflows` | Interactively monitors Dynamic Workflow execution progress |
+| `/mcp` | Manages MCP server connection status |
+| `/loop` | Runs a prompt on a repeating schedule (`--every`, `--for` options) |
+| `/cd` | Changes the working directory for the session |
+| `/subtask` | Launches an inline subagent task within the current session |
+
+### /loop
+
+`/loop` runs a prompt repeatedly on a schedule. Useful for polling CI status, auto-responding to PR comments, or incrementally updating documentation:
+
+```
+/loop --every 5m --for 1h "check if CI is passing and fix any failures"
+```
+
+## Quota & Cost
+
+| Command | What it does |
+|---|---|
+| `/cost` | Shows tokens consumed and estimated cost for the current session |
+| `/usage` | Displays account-level API rate limits and quota usage |
+| `/stats` | Shows daily usage history and trend charts |

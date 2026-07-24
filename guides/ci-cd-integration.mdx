@@ -1,0 +1,141 @@
+---
+title: "Integrate Claude Code into CI/CD Pipelines"
+sidebarTitle: "CI/CD Integration"
+description: "Run Claude Code in non-interactive mode for CI/CD automation. Use JSON Schema output, budget limits, and headless auth to add AI analysis to your build pipeline."
+---
+
+Claude Code's non-interactive mode (`-p`) is designed for pipeline integration. You can run analysis tasks, generate structured JSON output, enforce spending limits, and authenticate without a browser — making it straightforward to add AI-powered checks to any CI/CD workflow, including GitHub Actions.
+
+## Non-Interactive Mode
+
+The `-p` flag runs a prompt and exits immediately with the result:
+
+```bash
+claude -p "Check src/ for any obvious bugs and summarize findings"
+```
+
+Use this as a build step, a pre-commit hook, or a scheduled pipeline task.
+
+## Structured JSON Output
+
+For pipeline integration, use `--output-format json` and `--json-schema` to enforce a typed output structure:
+
+```bash
+claude -p "Analyze src/services for potential security issues" \
+  --output-format json \
+  --json-schema '{
+    "type": "object",
+    "properties": {
+      "issues": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "file": { "type": "string" },
+            "issue": { "type": "string" },
+            "severity": { "type": "string", "enum": ["high", "medium", "low"] }
+          },
+          "required": ["file", "issue", "severity"]
+        }
+      }
+    },
+    "required": ["issues"]
+  }'
+```
+
+The output is a valid JSON object matching your schema — pipe it to `jq`, store it as a build artifact, or pass it to a downstream step.
+
+## Headless Authentication
+
+CI runners don't have browsers. Use `setup-token` to pre-authenticate:
+
+```bash
+# Run once during runner setup
+claude setup-token
+```
+
+Or set your API key as an environment variable — Claude Code picks it up automatically:
+
+```bash
+export ANTHROPIC_API_KEY=sk-ant-...
+claude -p "analyze src/"
+```
+
+## Budget Limits
+
+Prevent runaway API costs in automated runs with `--max-budget-usd`:
+
+```bash
+claude -p "refactor the auth module" \
+  --max-budget-usd 1.00
+```
+
+Claude Code exits cleanly when the budget is reached, so a single pipeline run can never exceed your limit.
+
+## Disabling Session Persistence
+
+For stateless pipeline runs that should leave no trace:
+
+```bash
+claude -p "analyze this PR" --no-session-persistence
+```
+
+No session file is written, and the run cannot be resumed — appropriate for ephemeral CI environments.
+
+## Cache Optimization for Pipelines
+
+Reduce costs in high-frequency pipeline runs by moving dynamic system prompt content out of the cacheable prefix:
+
+```bash
+claude -p "check code quality" \
+  --exclude-dynamic-system-prompt-sections
+```
+
+This moves CWD, environment variables, and git status out of the system prompt (where they bust the cache) and into the first user message, maximizing prompt cache reuse.
+
+## GitHub Actions Integration
+
+Claude Code has an official [GitHub Action](https://github.com/anthropics/claude-code-action) that integrates directly into your workflows:
+
+```yaml
+name: Claude Code Review
+on:
+  pull_request:
+    types: [opened, synchronize]
+
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: anthropics/claude-code-action@v1
+        with:
+          anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
+          prompt: |
+            Review the changes in this PR for code quality and security issues.
+            Output a JSON summary of findings.
+```
+
+The official action handles authentication, environment setup, and result reporting automatically.
+
+## Example: Pre-commit Security Check
+
+```bash
+#!/bin/bash
+# .git/hooks/pre-commit
+
+result=$(claude -p "Check staged changes for hardcoded secrets or credentials" \
+  --output-format json \
+  --json-schema '{"type":"object","properties":{"has_secrets":{"type":"boolean"},"details":{"type":"string"}}}' \
+  --no-session-persistence)
+
+has_secrets=$(echo "$result" | jq -r '.has_secrets')
+
+if [ "$has_secrets" = "true" ]; then
+  echo "❌ Claude Code detected potential secrets in staged changes:"
+  echo "$result" | jq -r '.details'
+  exit 1
+fi
+
+echo "✅ No secrets detected"
+```

@@ -1,0 +1,72 @@
+---
+title: "Claude Code: Terminal AI Agent for Developers"
+sidebarTitle: "Introduction"
+description: "Claude Code is Anthropic's terminal AI coding agent. Run it in any project directory to read files, execute commands, and automate complex development workflows."
+---
+
+Claude Code is a terminal-based AI coding agent built by Anthropic. Unlike chat-based AI tools, Claude Code operates directly inside your development environment — it reads and writes your project files, executes shell commands, runs tests, manages git branches, and can orchestrate hundreds of parallel subagents to complete large-scale tasks. This page introduces what Claude Code can do and how it fits into your workflow.
+
+## What Claude Code Does
+
+Claude Code connects your natural language instructions to real development actions:
+
+- **File operations** — reads, creates, edits, and deletes files in your project
+- **Shell execution** — runs build commands, tests, linters, and arbitrary scripts
+- **Git integration** — creates branches, commits changes, manages worktrees, and reviews PRs
+- **Multi-agent orchestration** — spawns parallel subagents for large tasks (up to 1,000 concurrent)
+- **MCP integrations** — connects to external tools like GitHub, databases, and knowledge bases
+- **Project memory** — retains your conventions and constraints via `CLAUDE.md`
+
+## How It Works
+
+When you run `claude` in a project directory, Claude Code starts an interactive session. You describe what you want in natural language, and Claude Code plans the work, asks for any necessary permissions, then executes. After each action, you can review changes, approve or reject steps, and steer the agent with follow-up instructions.
+
+For automated pipelines, use `claude -p "<prompt>"` (non-interactive mode) to run a task and exit immediately — useful for CI/CD integration and scripted workflows.
+
+## Key Concepts
+
+<CardGroup cols={2}>
+  <Card title="CLAUDE.md" icon="file-lines" href="/concepts/claude-md">
+    A project-level memory file that tells Claude Code your conventions, constraints, and tech stack.
+  </Card>
+  <Card title="Permissions" icon="shield-check" href="/concepts/permissions">
+    Controls when and how Claude Code asks for approval before taking action.
+  </Card>
+  <Card title="Settings" icon="sliders" href="/concepts/settings">
+    Project and global configuration files that customize Claude Code's behavior.
+  </Card>
+  <Card title="Dynamic Workflows" icon="bolt" href="/guides/dynamic-workflows">
+    Orchestrate parallel subagents to tackle complex, multi-step development tasks.
+  </Card>
+</CardGroup>
+
+## When to Use Claude Code
+
+<AccordionGroup>
+  <Accordion title="Exploratory refactoring">
+    Claude Code can scan an entire codebase, identify patterns, propose a refactoring strategy, and implement the changes — pausing for your approval at each step.
+  </Accordion>
+  <Accordion title="Writing and fixing tests">
+    Ask Claude Code to write unit tests for a module, run them, and automatically fix any failures — all within a single session.
+  </Accordion>
+  <Accordion title="Code review and security audits">
+    Use `/review` or `claude ultrareview` to get AI-powered feedback on your current changes or a PR, including security vulnerability scanning.
+  </Accordion>
+  <Accordion title="Automated CI/CD analysis">
+    Run Claude Code in non-interactive mode (`-p`) with structured JSON output (`--json-schema`) to integrate AI analysis into your build pipeline.
+  </Accordion>
+  <Accordion title="Multi-task parallel development">
+    Combine `--worktree` with `--tmux` to spin up isolated git branches and terminal sessions for multiple features simultaneously.
+  </Accordion>
+</AccordionGroup>
+
+## Next Steps
+
+<CardGroup cols={2}>
+  <Card title="Install Claude Code" icon="download" href="/installation">
+    Get Claude Code installed on your machine in under a minute.
+  </Card>
+  <Card title="Authenticate" icon="key" href="/authentication">
+    Connect to your Anthropic account or enterprise cloud provider.
+  </Card>
+</CardGroup>

@@ -1,0 +1,126 @@
+---
+title: "Dynamic Workflows: Orchestrate Parallel Agents in Claude Code"
+sidebarTitle: "Dynamic Workflows"
+description: "Claude Code Dynamic Workflows generate and run JavaScript orchestration scripts that coordinate up to 1,000 parallel subagents for complex, large-scale development tasks."
+---
+
+Dynamic Workflows let Claude Code tackle tasks that are too large or complex for a single agent to handle sequentially. When triggered, Claude Code automatically generates a JavaScript orchestration script, tests it, and uses it to coordinate up to 1,000 parallel subagents — each working on a slice of the overall task simultaneously. This page explains how Dynamic Workflows work, how to trigger them, and when to use them.
+
+## How It Works
+
+When a Dynamic Workflow is triggered, Claude Code:
+
+1. Analyzes the full scope of the task
+2. Generates a JavaScript orchestration script that breaks the task into subtasks
+3. Tests the orchestration script before executing
+4. Launches subagents in parallel (up to 16 concurrent, with up to 1,000 total)
+5. Aggregates results from all subagents into a final report or set of changes
+
+Each subagent operates independently with its own context and toolset. Subagents can read and write files, run shell commands, and report results back to the orchestrator.
+
+## Triggering a Dynamic Workflow
+
+There are three ways to trigger a Dynamic Workflow:
+
+### 1. Keyword trigger
+
+Include the word `workflow` in your prompt. Claude Code detects this and shows a confirmation prompt at the bottom of the input:
+
+```
+Dynamic workflow requested for this turn · meta+w to ignore
+```
+
+Press **Enter** to proceed, or **Meta + W** (`Alt + W` on Windows/Linux, `Option + W` on Mac) to run as a regular single-agent task instead.
+
+### 2. /effort ultracode
+
+Run `/effort ultracode` to set your entire session to `xhigh` reasoning depth with Dynamic Workflow orchestration enabled globally:
+
+```
+/effort ultracode
+```
+
+In this mode, every task in the session can spawn parallel subagents without a per-prompt confirmation. Return to normal with `/effort high`.
+
+### 3. Built-in workflow commands
+
+Some built-in slash commands use Dynamic Workflows under the hood:
+
+- `/deep-research` — comprehensive research and analysis across large codebases
+- `claude ultrareview` — multi-agent code quality and security review
+
+## Monitoring Workflow Progress
+
+Track running workflows from within the session:
+
+```
+/workflows
+```
+
+This opens an interactive view of all active workflow steps, their status, and any intermediate results. Press `f` to filter by status.
+
+For background agents spawned by a workflow:
+
+```
+/agents
+```
+
+Or from the CLI:
+
+```bash
+claude agents
+claude agents logs <ID>
+```
+
+## Ultracode vs. Ultrathink
+
+These two concepts are often confused:
+
+| Feature | Scope | Effect |
+|---|---|---|
+| `/effort ultracode` | **Session-wide** | Sets `xhigh` reasoning + enables Dynamic Workflow orchestration for the entire session |
+| `ultrathink` keyword | **Single prompt** | Temporarily maximizes reasoning depth for one prompt only — no workflow orchestration |
+
+Use `ultrathink` in a prompt when you need deep reasoning on a single question. Use `/effort ultracode` when you're starting a long session that will involve multiple large, parallelizable tasks.
+
+## Hard Limits
+
+To protect against runaway usage, Dynamic Workflows have built-in caps:
+
+- Maximum **200 WebSearch calls** per session
+- Maximum **200 subagent spawns** per session
+- Maximum **16 concurrent** subagents at any time
+- Nested subagent spawning is blocked without explicit approval
+
+## Example Use Cases
+
+<AccordionGroup>
+  <Accordion title="Large-scale codebase audit">
+    ```
+    Run a full security and code quality audit across the entire src/ directory workflow
+    ```
+    Claude Code will spin up parallel subagents — one per module or directory — and aggregate the findings into a single report.
+  </Accordion>
+  <Accordion title="Comprehensive test writing">
+    ```
+    Write unit tests for every untested function in src/services/ workflow
+    ```
+    Subagents split the work by file, write tests in parallel, and Claude Code ensures consistent coverage.
+  </Accordion>
+  <Accordion title="Multi-file refactoring">
+    ```
+    Migrate all API calls from the old client to the new SDK client workflow
+    ```
+    Each subagent handles a subset of files, making changes in parallel and verifying nothing broke.
+  </Accordion>
+  <Accordion title="Documentation generation">
+    ```
+    Generate JSDoc comments for every exported function in this library workflow
+    ```
+    Subagents process files concurrently, dramatically reducing the time needed for large libraries.
+  </Accordion>
+</AccordionGroup>
+
+<Warning>
+`/effort ultracode` keeps workflow orchestration active for your entire session and creates subagents frequently. This significantly increases token usage. Enable it only when working on tasks that genuinely benefit from parallelization, and disable it with `/effort high` when done.
+</Warning>

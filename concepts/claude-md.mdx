@@ -1,0 +1,111 @@
+---
+title: "CLAUDE.md: Persistent Project Memory for Claude Code"
+sidebarTitle: "CLAUDE.md"
+description: "CLAUDE.md is a project-level memory file that tells Claude Code your conventions, constraints, and tech stack. Learn how to create and maintain it effectively."
+---
+
+`CLAUDE.md` is a Markdown file you place in your project's root directory. Every time Claude Code starts a session in that project, it reads this file first — making it the single source of truth for your team's coding conventions, architectural constraints, off-limits directories, and workflow instructions. Think of it as the onboarding document you'd write for a new team member, but for your AI coding agent.
+
+## Creating CLAUDE.md
+
+The fastest way to create `CLAUDE.md` is to let Claude Code generate it automatically from your project:
+
+```bash
+claude
+```
+
+Then inside the session:
+
+```
+/init
+```
+
+The `/init` command scans your repository structure, reads your package files, and generates a `CLAUDE.md` that captures your tech stack, directory layout, and common commands. Review it and add anything specific to your team's workflow.
+
+## What to Put in CLAUDE.md
+
+A good `CLAUDE.md` includes:
+
+<AccordionGroup>
+  <Accordion title="Project overview and tech stack">
+    ```markdown
+    # My Project
+
+    A Node.js REST API built with Express and TypeScript. Uses PostgreSQL via Prisma ORM.
+    Deployed on AWS Lambda via Serverless Framework.
+    ```
+  </Accordion>
+  <Accordion title="Directory structure and off-limits paths">
+    ```markdown
+    ## Directory Layout
+    - `src/` — application source code
+    - `prisma/` — database schema and migrations (DO NOT modify migration files)
+    - `infra/` — Terraform config (READ ONLY — do not touch)
+    - `dist/` — compiled output (generated, never edit directly)
+    ```
+  </Accordion>
+  <Accordion title="Code style and conventions">
+    ```markdown
+    ## Code Style
+    - Use ES2022 features, no CommonJS `require()`
+    - All async functions must handle errors with try/catch
+    - Use named exports only — no default exports
+    - Run `npm run lint` before considering any file complete
+    ```
+  </Accordion>
+  <Accordion title="Build, test, and run commands">
+    ```markdown
+    ## Commands
+    - `npm run dev` — start local development server
+    - `npm test` — run Jest unit tests
+    - `npm run test:e2e` — run end-to-end tests (requires local DB)
+    - `npm run build` — compile TypeScript
+    - `npm run lint` — run ESLint
+    ```
+  </Accordion>
+  <Accordion title="Team conventions and context">
+    ```markdown
+    ## Conventions
+    - All new endpoints must have a corresponding integration test
+    - Never commit secrets or API keys — use environment variables
+    - PR titles must follow Conventional Commits format
+    - Database queries go in `src/db/` — never inline SQL in route handlers
+    ```
+  </Accordion>
+</AccordionGroup>
+
+## Multiple CLAUDE.md Files
+
+You can place `CLAUDE.md` files in subdirectories. Claude Code reads both the root `CLAUDE.md` and any subdirectory `CLAUDE.md` relevant to the files it is working on. Use this to add module-specific notes without cluttering the root file.
+
+```
+my-project/
+├── CLAUDE.md           # Project-wide conventions
+├── src/
+│   ├── api/
+│   │   └── CLAUDE.md   # API-specific notes (auth requirements, rate limits)
+│   └── ui/
+│       └── CLAUDE.md   # Frontend component conventions
+```
+
+## Viewing and Updating Memory
+
+To view or edit your project's memory from within a session, use:
+
+```
+/memory
+```
+
+This opens an interactive view of your current `CLAUDE.md` content and lets you update it on the fly.
+
+## Best Practices
+
+<Tip>
+Keep `CLAUDE.md` in version control. Commit it alongside your code so every team member's Claude Code session starts with the same context.
+</Tip>
+
+- **Be specific about constraints**: Instead of "don't touch the database", write "do not modify files under `prisma/migrations/`".
+- **Include working commands**: Copy-paste the exact commands Claude Code should run to build, test, and lint your project.
+- **Update it when conventions change**: A stale `CLAUDE.md` is worse than none — it actively misleads the agent.
+- **Use headers and bullets**: Clear structure helps Claude Code parse your instructions accurately.
+- **List what NOT to do**: Explicit off-limits directories and anti-patterns prevent accidental changes.

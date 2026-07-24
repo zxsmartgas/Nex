@@ -1,0 +1,111 @@
+---
+title: "Claude Code Changelog: Recent Updates and Releases"
+sidebarTitle: "Changelog"
+description: "Release notes for Claude Code. Covers new features, bug fixes, and breaking changes across recent versions, from v2.1.154 through v2.1.218."
+---
+
+This page tracks the most significant Claude Code releases. Each entry lists the version, release date, and what changed — from new features to important bug fixes and behavior changes.
+
+## v2.1.218 — July 22, 2026
+
+**Background Code Review, Accessibility, and Windows Fix**
+
+- **Background `/code-review`** — The `/code-review` command now runs as a background subagent, keeping analysis results out of your main conversation history.
+- **Screen reader improvements** — Added terminal audio cues and prompts for screen reader users when text is deleted.
+- **Windows path fix** — Fixed a bug where user directory names containing certain characters caused file paths to be incorrectly encoded as CJK characters, making files unreadable.
+- **Accidental deletion protection** — Added a confirmation prompt when pressing the left arrow key immediately after an edit, to prevent accidental conversation deletion.
+
+## v2.1.217 — July 21, 2026
+
+**Emoji Completion, Subagent Limits, and Transcript Warnings**
+
+- **Emoji shortcode completion** — Type `:heart:` or similar shortcodes in the prompt input to expand them to emoji. Can be disabled with `emojiCompletionEnabled: false` in settings.
+- **Subagent concurrency limit** — Default concurrent subagent limit set to 20. Nested subagent spawning without explicit approval is now blocked.
+- **Transcript warnings** — Claude Code now shows a clear warning when transcript disk writes fail (e.g., disk full) instead of failing silently.
+- **Memory leak fix** — Fixed a memory leak caused by truncated MCP output.
+
+## v2.1.216 — July 20, 2026
+
+**Sandbox Controls, Long-Session Performance, and 401 Fix**
+
+- **`sandbox.filesystem.disabled`** — New setting that disables filesystem sandboxing while preserving network egress controls.
+- **Long-session performance** — Fixed multi-second stalls and input lag when expanding items in long sessions.
+- **OAuth 401 fix** — Fixed a bug where Auto Mode incorrectly reported HTTP 401 errors after OAuth token rotation on Bedrock/Vertex/Foundry.
+
+## v2.1.215 — July 19, 2026
+
+**Explicit Skill Triggering for /verify and /code-review**
+
+- `/verify` and `/code-review` no longer trigger automatically in the background. They must now be explicitly invoked by the user. This prevents unexpected background activity and gives you full control over when these operations run.
+
+## v2.1.214 — July 18, 2026
+
+**Security Hardening: Glob Fix, Command Interception, EndConversation**
+
+- **Glob scope fix** — Fixed a vulnerability where `dir/**` allow rules were too permissive, allowing writes to arbitrary subdirectories.
+- **Command interception** — Blocked PowerShell 5.1 and Bash redirection-based permission bypasses. Commands over 10,000 characters now always require manual confirmation.
+- **EndConversation tool** — New internal tool lets Claude Code safely disengage from detected jailbreak attempts.
+
+## v2.1.213 — July 17, 2026
+
+**Inline Fallback Mode for /code-review and /simplify**
+
+When the main agent's tools are unavailable, `/code-review` and `/simplify` now automatically fall back to an inline single-context mode with a clear label indicating the reduced mode.
+
+## v2.1.212 — July 17, 2026
+
+**/fork Creates Independent Sessions, Infinite Loop Caps**
+
+- **`/fork` redesign** — `/fork` now creates an independent background session instead of an inline subagent. For inline subtasks, use `/subtask`.
+- **Hard loop caps** — Sessions are capped at 200 WebSearch calls and 200 subagent spawns to prevent runaway usage.
+- **Plan Mode enforcement** — Commands that modify files in Plan Mode now require explicit approval.
+
+## v2.1.211 — July 15, 2026
+
+**Bidi Attack Protection and Prompt Cache Fix**
+
+- **Bidi character filtering** — Terminal approval previews now strip bidirectional reset characters, zero-width characters, and other hidden control sequences that could be used to visually disguise malicious commands.
+- **Prompt cache billing fix** — Fixed context system block cache billing regression on Bedrock, Vertex, and Foundry platforms.
+
+## v2.1.208 — July 14, 2026
+
+**Memory Optimization and Screen Reader Support**
+
+- Memory usage reduced for long-running agent sessions.
+- Native screen reader interaction support added.
+- Over 30 additional bug fixes and stability improvements.
+
+## v2.1.207 — July 10, 2026
+
+**Auto Mode Default on Cloud Providers, Streaming Performance**
+
+- **Auto Mode default** — Auto Mode is now enabled by default on Bedrock, Vertex AI, and Foundry. Disable with `disableAutoMode: true` in settings.
+- **Streaming performance** — Fixed freezes, deadlocks, and input delays when streaming long lists, tables, or code blocks.
+
+## v2.1.200 — July 3, 2026
+
+**Manual Mode Default, Idle Timeout Config**
+
+- **Default mode is now `manual`** — The default permission mode across CLI, VS Code, and JetBrains plugins changed from automatic to manual. Revert with `"defaultMode": "auto"` in settings.
+- **AskUserQuestion idle timeout** — Dialog boxes no longer auto-continue. Configure idle timeout behavior via `/config`.
+- **Crash fixes** — Fixed startup crashes caused by invalid `disabledMcpServers`/`enabledMcpServers` values in `.claude.json`.
+
+## v2.1.197 — June 30, 2026
+
+**Claude Sonnet 5 as Default Model**
+
+- Claude Sonnet 5 is now the default model for all Claude Code sessions. It features enhanced reasoning, code refactoring capabilities, and a 1M-token context window.
+- Fixed background agent data loss and restart crashes introduced in recent versions.
+
+## v2.1.183 — June 19, 2026
+
+**Artifacts (Beta)**
+
+- **Terminal Artifacts** — Convert your current development context (PR demos, design docs, kanban boards, test reports) into interactive web pages shareable via private link.
+- **Real-time sync** — Changes in your terminal session automatically sync to the generated web page without a manual refresh.
+
+## v2.1.154 — May 29, 2026
+
+**Dynamic Workflows Research Preview**
+
+- Introduced Dynamic Workflows: Claude Code can now automatically generate and execute JavaScript orchestration scripts, coordinating up to 1,000 subagents with up to 16 running concurrently for complex development tasks.

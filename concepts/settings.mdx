@@ -1,0 +1,129 @@
+---
+title: "Claude Code Settings: Configure Project and Global Behavior"
+sidebarTitle: "Settings"
+description: "Claude Code reads settings from three config files in priority order. Learn where each file lives, what you can configure, and how team settings are shared."
+---
+
+Claude Code's behavior can be configured at three levels: your personal global settings, your team's shared project settings, and your local project overrides. Understanding which file to edit — and in what order settings take effect — lets you set defaults for yourself while still respecting team conventions.
+
+## Configuration Files
+
+Claude Code reads settings from these files, in priority order (highest first):
+
+| Priority | File | Scope |
+|---|---|---|
+| 1 (highest) | `.claude/settings.local.json` | Your local machine only — not committed to git |
+| 2 | `.claude/settings.json` | Shared with your team — committed to git |
+| 3 (lowest) | `~/.claude/settings.json` | Your global defaults across all projects |
+
+When the same setting appears in multiple files, the highest-priority file wins.
+
+## Editing Settings
+
+The easiest way to view and edit settings is through the interactive config panel. Inside a Claude Code session, run:
+
+```
+/config
+```
+
+This shows all current settings across every config level and lets you modify them with a guided interface.
+
+You can also edit the JSON files directly in any text editor.
+
+## Available Settings
+
+<AccordionGroup>
+  <Accordion title="defaultMode — Default permission mode">
+    Controls how Claude Code handles permission prompts at startup.
+
+    ```json
+    {
+      "defaultMode": "manual"
+    }
+    ```
+
+    Options: `manual` (default), `auto`, `acceptEdits`, `plan`, `bypassPermissions`
+
+    - `manual` — prompts for approval on all tool uses
+    - `acceptEdits` — auto-accepts file edits, prompts for shell commands
+    - `auto` — runs most actions automatically (use with caution)
+    - `plan` — presents a plan for review before executing anything
+  </Accordion>
+  <Accordion title="disableAutoMode — Opt out of Auto Mode on cloud providers">
+    On Bedrock, Vertex AI, and Foundry, Auto Mode is enabled by default. Set this to `true` to require manual approval:
+
+    ```json
+    {
+      "disableAutoMode": true
+    }
+    ```
+  </Accordion>
+  <Accordion title="emojiCompletionEnabled — Emoji shortcode completion">
+    When enabled, typing `:heart:` in the prompt input expands to the emoji. Disable it if it conflicts with your workflow:
+
+    ```json
+    {
+      "emojiCompletionEnabled": false
+    }
+    ```
+  </Accordion>
+  <Accordion title="disabledMcpServers / enabledMcpServers — MCP server lists">
+    Control which MCP servers are active in this project:
+
+    ```json
+    {
+      "enabledMcpServers": ["github", "postgres"],
+      "disabledMcpServers": ["slack"]
+    }
+    ```
+
+    Both values must be arrays. An invalid value (non-array) will cause Claude Code to fail on startup.
+  </Accordion>
+  <Accordion title="autoMode.classifyAllShell — Auto-classify all shell commands">
+    When enabled, all shell commands (not just arbitrary code execution) are run through the Auto Mode classifier:
+
+    ```json
+    {
+      "autoMode": {
+        "classifyAllShell": true
+      }
+    }
+    ```
+  </Accordion>
+</AccordionGroup>
+
+## Team Shared Settings
+
+Commit `.claude/settings.json` to your repository to share defaults with your team. Common team settings include:
+
+```json
+{
+  "defaultMode": "manual",
+  "enabledMcpServers": ["github", "jira"],
+  "autoMode": {
+    "classifyAllShell": true
+  }
+}
+```
+
+Each developer can override any of these in their own `.claude/settings.local.json` without affecting the team config.
+
+<Note>
+Add `.claude/settings.local.json` to your `.gitignore` to prevent personal overrides from being committed.
+</Note>
+
+## MCP Configuration
+
+MCP (Model Context Protocol) server connections are configured separately in `.mcp.json` at your project root. Use the interactive MCP manager to edit this file:
+
+```
+/mcp
+```
+
+Or use the CLI:
+
+```bash
+claude mcp configure
+```
+
+See the [CLI Subcommands reference](/cli/subcommands) for the full `claude mcp` command set.

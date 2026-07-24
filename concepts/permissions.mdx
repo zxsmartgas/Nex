@@ -1,0 +1,110 @@
+---
+title: "Claude Code Permissions: Control What the Agent Can Do"
+sidebarTitle: "Permissions"
+description: "Claude Code permissions control when and how the agent asks for approval before reading files, writing code, or running shell commands. Learn every permission mode."
+---
+
+Claude Code needs to read files, write code, and run shell commands to do its job. The permissions system lets you decide exactly how much autonomy it has — from requiring manual approval on every action to running fully automatically. Choosing the right mode for your context makes Claude Code safer and more efficient.
+
+## Permission Modes
+
+Every Claude Code session runs in one of these permission modes:
+
+<AccordionGroup>
+  <Accordion title="manual (default)">
+    Claude Code prompts for approval before every tool use: file reads on sensitive paths, file writes, and all shell commands. This is the safest mode and the default.
+
+    ```bash
+    claude --permission-mode manual
+    ```
+  </Accordion>
+  <Accordion title="acceptEdits">
+    File edits are automatically accepted. Shell command execution still requires manual approval.
+
+    ```bash
+    claude --permission-mode acceptEdits
+    ```
+
+    Best for: coding sessions where you trust the file changes but want to review shell commands.
+  </Accordion>
+  <Accordion title="plan">
+    Before executing anything, Claude Code outputs a detailed plan of every action it intends to take. You approve the plan, then it executes.
+
+    ```bash
+    claude --permission-mode plan
+    ```
+
+    Best for: high-stakes changes like large refactors, where you want a full preview before any files are touched.
+  </Accordion>
+  <Accordion title="auto">
+    Claude Code automatically classifies and executes most actions. High-risk operations (e.g., deleting files, running unrecognized scripts) still prompt for confirmation.
+
+    ```bash
+    claude --permission-mode auto
+    ```
+
+    Best for: well-understood, repetitive tasks in a monitored environment.
+  </Accordion>
+  <Accordion title="bypassPermissions">
+    Skips all permission checks. Use only in fully isolated, sandboxed environments where there is no risk to your system.
+
+    ```bash
+    claude --permission-mode bypassPermissions
+    # Also available as: --dangerously-skip-permissions
+    ```
+
+    <Warning>
+    Never use `bypassPermissions` on a machine with access to production systems, secrets, or important data. This mode removes all safety checks.
+    </Warning>
+  </Accordion>
+</AccordionGroup>
+
+## Switching Modes Interactively
+
+Inside a session, press **Shift + Tab** to cycle through permission modes without restarting. You can also open the permissions panel:
+
+```
+/permissions
+```
+
+## Tool Allowlists and Blocklists
+
+For fine-grained control, you can specify exactly which tools Claude Code is allowed to use:
+
+**Allow only specific tools:**
+```bash
+claude --allowed-tools "Bash(git *) Edit Read"
+```
+
+This example allows git commands, file edits, and file reads — but nothing else.
+
+**Block specific tools:**
+```bash
+claude --disallowed-tools "Bash"
+```
+
+This disables all shell execution while keeping file operations available.
+
+Tool names support wildcard patterns in parentheses, such as `Bash(git *)` to allow only git-prefixed bash commands.
+
+## Setting a Default Mode
+
+Set your default permission mode in `.claude/settings.json` so you don't have to pass it every time:
+
+```json
+{
+  "defaultMode": "acceptEdits"
+}
+```
+
+See the [Settings reference](/concepts/settings) for the full list of configurable options.
+
+## Safety Features
+
+Even in permissive modes, Claude Code has built-in safety protections:
+
+- **Bidi character filtering** — terminal previews strip hidden bidirectional control characters that could visually disguise what a command does
+- **Long command confirmation** — commands over 10,000 characters always require manual approval
+- **Redirect bypass protection** — PowerShell and Bash redirection-based permission bypasses are blocked
+- **Malicious session protection** — the `EndConversation` tool lets Claude Code safely disengage from a jailbreak attempt
+- **Transcript protection** — Auto Mode blocks modifications to your session transcript files

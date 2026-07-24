@@ -1,0 +1,92 @@
+{
+  "projectType": "cli-tool",
+  "projectName": "Claude Code",
+  "projectDescription": "Claude Code is Anthropic's terminal-based AI coding agent that runs in your project directory, reads and writes files, executes commands, and orchestrates multi-agent workflows to automate complex development tasks.",
+  "theme": "luma",
+  "primaryColor": "#ef7025",
+  "lightColor": "#eec9bc",
+  "darkColor": "#4fa1ab",
+  "navigation": {
+    "tabs": [
+      {
+        "tab": "Documentation",
+        "groups": [
+          {
+            "group": "Get Started",
+            "pages": [
+              "introduction",
+              "installation",
+              "authentication"
+            ]
+          },
+          {
+            "group": "Core Concepts",
+            "pages": [
+              "concepts/claude-md",
+              "concepts/settings",
+              "concepts/permissions"
+            ]
+          },
+          {
+            "group": "CLI Reference",
+            "pages": [
+              "cli/options",
+              "cli/subcommands",
+              "cli/slash-commands",
+              "cli/shortcuts"
+            ]
+          },
+          {
+            "group": "Guides",
+            "pages": [
+              "guides/dynamic-workflows",
+              "guides/multi-agent",
+              "guides/code-review",
+              "guides/ci-cd-integration",
+              "guides/best-practices"
+            ]
+          },
+          {
+            "group": "Resources",
+            "pages": [
+              "changelog",
+              "faq"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "keyFeatures": [
+    "Terminal-based AI coding agent with deep file system and shell access",
+    "CLAUDE.md project memory for persistent context and team conventions",
+    "Dynamic Workflows with parallel subagent orchestration (up to 1000 subagents)",
+    "Slash commands for in-session control (/model, /review, /compact, /fork, etc.)",
+    "MCP (Model Context Protocol) integrations for GitHub, databases, and more",
+    "Plan Mode for safe review-before-execute development",
+    "Auto Mode for hands-free automated task execution",
+    "Git Worktree + tmux support for isolated parallel development",
+    "JSON Schema structured output for CI/CD pipeline integration",
+    "Plugin system for extending Claude Code with skills and third-party tools"
+  ],
+  "publicApiSurface": [
+    "claude (interactive mode)",
+    "claude -p / --print (non-interactive mode)",
+    "claude --model, --effort, --permission-mode",
+    "claude --allowed-tools, --disallowed-tools",
+    "claude --worktree, --tmux",
+    "claude --json-schema, --output-format",
+    "claude --system-prompt, --append-system-prompt",
+    "claude agents",
+    "claude ultrareview",
+    "claude plugin install/list/uninstall",
+    "claude mcp list/configure/login/logout",
+    "claude auth / setup-token",
+    "claude doctor / update",
+    "/clear, /compact, /fork, /rewind, /btw",
+    "/model, /effort, /config, /permissions",
+    "/review, /diff, /security-review",
+    "/init, /memory, /agents, /workflows, /mcp",
+    "/cost, /usage, /stats"
+  ]
+}

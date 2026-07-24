@@ -1,0 +1,104 @@
+---
+title: "Authenticate Claude Code with Your Anthropic Account"
+sidebarTitle: "Authentication"
+description: "Connect Claude Code to your Anthropic account, API key, Bedrock, or Vertex AI. Covers interactive login, headless token setup, and enterprise cloud providers."
+---
+
+Claude Code supports several authentication modes depending on how you access Anthropic's models. For most developers, browser-based login is the fastest path. Teams and enterprises can connect via API key, Amazon Bedrock, Google Vertex AI, or Azure AI Foundry. This page covers every authentication method and how to switch between them.
+
+## Interactive Login (Recommended)
+
+The first time you run `claude`, it opens your browser and guides you through login automatically:
+
+```bash
+claude
+```
+
+Once authenticated, your credentials are stored securely in your system keychain. You only need to log in once per device.
+
+To sign out or switch accounts from within a running session, use:
+
+```
+/logout
+/login
+```
+
+## Authentication Methods
+
+<AccordionGroup>
+  <Accordion title="Claude.ai Account (Personal / Pro)">
+    Best for individual developers. Sign in with your Claude.ai account at [claude.ai](https://claude.ai) and your subscription's usage quota applies to Claude Code.
+
+    Run `claude` and select **Claude.ai** when prompted.
+  </Accordion>
+  <Accordion title="Anthropic Console (API Key)">
+    Best for developers who manage their own API usage. Generate an API key from the [Anthropic Console](https://console.anthropic.com) and select **Anthropic Console** during login.
+
+    You can also set your key as an environment variable:
+    ```bash
+    export ANTHROPIC_API_KEY=sk-ant-...
+    ```
+  </Accordion>
+  <Accordion title="Amazon Bedrock">
+    For teams using AWS. Configure your AWS credentials normally (e.g., `aws configure` or instance roles), then select **Bedrock** during Claude Code login.
+
+    Required environment variables:
+    ```bash
+    export AWS_REGION=us-east-1
+    # Credentials via AWS CLI profile, instance role, or explicit keys
+    ```
+  </Accordion>
+  <Accordion title="Google Vertex AI">
+    For teams using GCP. Authenticate with Application Default Credentials (`gcloud auth application-default login`) and select **Vertex AI** during Claude Code login.
+
+    Required environment variables:
+    ```bash
+    export GOOGLE_CLOUD_PROJECT=my-project
+    export GOOGLE_CLOUD_REGION=us-central1
+    ```
+  </Accordion>
+  <Accordion title="Azure AI Foundry">
+    For teams using Microsoft Azure. Configure your Azure credentials and select **Foundry** during Claude Code login.
+  </Accordion>
+</AccordionGroup>
+
+## Headless / Remote Environments
+
+If you are on a server, SSH session, or CI runner without a browser, use `setup-token` to authenticate with a long-lived token:
+
+```bash
+claude setup-token
+```
+
+You will be prompted to enter an auth token that you generate from your Anthropic account settings. This is the recommended approach for Docker containers, remote dev machines, and automated environments.
+
+## Managing Credentials
+
+View and manage your active session:
+
+```bash
+claude auth
+```
+
+This command shows your current identity, provider, and session status. Use it for multi-account setups or to verify which credentials are active.
+
+## Troubleshooting
+
+<AccordionGroup>
+  <Accordion title="Browser doesn't open during login">
+    Use `claude setup-token` for a token-based flow that doesn't require a browser. Make sure your terminal is not blocking external process launches.
+  </Accordion>
+  <Accordion title="401 errors after token refresh">
+    This can happen in Auto Mode on Bedrock/Vertex after OAuth token rotation. Run `claude doctor` to diagnose, then `/logout` and `/login` to re-authenticate.
+  </Accordion>
+  <Accordion title="SSL certificate errors">
+    Claude Code will show a clear diagnostic message with suggested fixes. Check your corporate proxy configuration or contact your network admin.
+  </Accordion>
+  <Accordion title="Credentials not persisting between sessions">
+    Ensure your system keychain is accessible. On Linux, you may need to install `libsecret` or a compatible keychain daemon.
+  </Accordion>
+</AccordionGroup>
+
+<Note>
+Run `claude doctor` at any time to check your authentication status, network connectivity, and overall installation health.
+</Note>

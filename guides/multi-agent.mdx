@@ -1,0 +1,114 @@
+---
+title: "Multi-Agent and Parallel Development with Claude Code"
+sidebarTitle: "Multi-Agent"
+description: "Run parallel Claude Code sessions with Git worktrees and tmux. Manage background agents, fork sessions, and coordinate independent workstreams without conflicts."
+---
+
+Claude Code supports multiple parallel development patterns — from independent terminal sessions on separate git branches to coordinated subagent pipelines. This guide covers how to run multiple isolated workstreams simultaneously, manage background agents, and keep parallel tasks from interfering with each other.
+
+## Git Worktrees for Isolated Sessions
+
+The cleanest way to work on two things at once is to give each Claude Code session its own git worktree. A worktree is a separate working directory linked to the same repository but checked out on a different branch — no stash, no branch switching, no cross-contamination.
+
+Start a new worktree session with:
+
+```bash
+claude --worktree feature/auth-upgrade
+```
+
+This creates a new git worktree in a subdirectory, checks out the specified branch (creating it if it doesn't exist), and starts Claude Code in that isolated directory.
+
+### Worktree + tmux
+
+Pair `--worktree` with `--tmux` to automatically open the new session in a separate terminal pane:
+
+```bash
+claude --worktree feature/auth-upgrade --tmux
+```
+
+Now you have two fully independent development environments running simultaneously — one per terminal pane — with no risk of one session's changes affecting the other.
+
+```bash
+# Classic tmux layout
+claude --worktree dev --tmux=classic
+```
+
+## Session Forking
+
+To branch a running session without leaving the terminal, use `/fork`:
+
+```
+/fork
+```
+
+This creates a new background session that starts from the current session's state. The original session continues unaffected. Use forking when you want to try a risky approach without committing to it.
+
+For an inline sub-task (not a full independent session), use `/subtask` instead:
+
+```
+/subtask analyze the test coverage gaps in src/services/
+```
+
+## Background Agents
+
+Some operations — long-running analyses, deep research, async code reviews — run better in the background. Claude Code can offload these to background agents that run independently while you continue working in your main session.
+
+Background agents are created automatically by Dynamic Workflows and some slash commands (like `/code-review`). To monitor them:
+
+```
+/agents
+```
+
+Or from the CLI in another terminal:
+
+```bash
+claude agents
+claude agents logs <ID>
+claude agents stop <ID>
+```
+
+## Concurrent Session Limits
+
+To prevent resource exhaustion, Claude Code enforces these hard limits:
+
+- **20 concurrent subagent tasks** maximum per session
+- **200 total subagent spawns** per session
+- Nested subagent spawning requires explicit user approval
+
+## Practical Patterns
+
+<AccordionGroup>
+  <Accordion title="Feature development + bug fix in parallel">
+    ```bash
+    # Terminal 1: ongoing feature work
+    cd my-project && claude --worktree feature/new-dashboard
+
+    # Terminal 2: urgent bug fix on a separate branch
+    claude --worktree hotfix/login-crash --tmux
+    ```
+
+    Both sessions share the repository but operate on independent branches and directories.
+  </Accordion>
+  <Accordion title="Research while coding">
+    Start a deep research agent in the background while you continue development:
+
+    ```
+    /fork
+    ```
+    Then in the forked session:
+    ```
+    Do a thorough analysis of all authentication edge cases in this codebase and write a report to auth-analysis.md
+    ```
+
+    Switch back to your main session and keep coding. Check the report when the background task finishes.
+  </Accordion>
+  <Accordion title="Running code review asynchronously">
+    Trigger a background code review that doesn't interrupt your workflow:
+
+    ```
+    /code-review
+    ```
+
+    The review runs as a background subagent. Your main conversation history stays clean. Check `/agents` for the result.
+  </Accordion>
+</AccordionGroup>

@@ -1,0 +1,127 @@
+---
+title: "Claude Code Best Practices for Reliable Results"
+sidebarTitle: "Best Practices"
+description: "Best practices for structuring tasks, managing context, setting boundaries, and getting consistent, high-quality results from Claude Code across projects."
+---
+
+Getting the most out of Claude Code comes down to a few key habits: giving the agent clear boundaries upfront, managing context actively, verifying changes before they accumulate, and choosing the right mode for each type of task. These practices apply whether you're using Claude Code for quick fixes or large-scale refactors.
+
+## Define Boundaries Before You Start
+
+The most common cause of unexpected changes is not telling Claude Code what it shouldn't touch. Before starting any session on a real project:
+
+1. **Create or update `CLAUDE.md`** with your project's constraints, off-limits directories, and required commands.
+2. **Use `--allowed-tools`** to restrict what the agent can do if you're only asking for a specific type of work.
+3. **Use Plan Mode** (`--permission-mode plan`) for any session involving significant structural changes.
+
+```bash
+# Read-only analysis session
+claude --allowed-tools "Read Bash(grep *) Bash(find *)"
+
+# Edit files but no shell execution
+claude --allowed-tools "Read Edit Write"
+
+# Full plan before any changes
+claude --permission-mode plan
+```
+
+## Use Precise File References
+
+Rather than describing what you want changed in prose, point Claude Code directly at the relevant files and directories using `@`:
+
+```
+# Vague — forces Claude Code to scan broadly
+Fix the login bug
+
+# Precise — immediately focused
+Fix the session expiry bug in @src/auth/session.ts — the token isn't being refreshed correctly
+```
+
+Precise references lead to faster, more accurate results with fewer unintended side effects.
+
+## Validate Before Accumulating Changes
+
+After each significant change, verify the result before asking for more:
+
+```
+# After a code change
+/diff        # See exactly what changed
+/review      # Ask for a quality review
+```
+
+Then run your tests before proceeding:
+```
+Run the tests for the auth module and fix any failures
+```
+
+Small, verified increments are easier to debug than one large batch of changes.
+
+## Manage Context Actively
+
+Long sessions accumulate context that eventually slows responses and increases costs. Keep sessions efficient:
+
+- Run `/context` periodically to see how much of your token budget is used.
+- Run `/compact` when context usage is high — it compresses history into a summary without losing important state.
+- For completely fresh work, use `/clear` to start with a clean slate.
+
+<Tip>
+If responses start feeling slower or less precise, run `/compact` before assuming there's a problem. Compressed context often restores full performance.
+</Tip>
+
+## Choose the Right Permission Mode
+
+| Task | Recommended Mode |
+|---|---|
+| Exploring an unfamiliar codebase | `manual` (default) |
+| Rapid iterative development you trust | `acceptEdits` |
+| Large refactors or critical changes | `plan` |
+| Automated CI/CD pipelines | `bypassPermissions` (in isolated environments only) |
+| Diagnosing Claude Code itself | `--safe-mode` |
+
+## Split Large Tasks
+
+For very large tasks, break them into stages rather than giving one massive prompt:
+
+```
+# Stage 1: Research and plan
+Analyze @src/api/ and list all the endpoints that need rate limiting
+
+# Stage 2: Review the plan
+/review
+
+# Stage 3: Execute one module at a time
+Add rate limiting to @src/api/users.ts following the pattern we discussed
+```
+
+This gives you checkpoints to verify progress and redirect if needed.
+
+## Use Worktrees for Parallel or Experimental Work
+
+Never let experimental work land in your main branch. Use `--worktree` to get a fully isolated environment:
+
+```bash
+# Safe experiment — completely isolated from your main working directory
+claude --worktree experiment/new-auth-strategy
+```
+
+If the experiment doesn't work out, discard the worktree. If it does, merge it normally.
+
+## Avoid `--dangerously-skip-permissions` on Real Machines
+
+Bypass mode removes all safety checks. Reserve it exclusively for:
+
+- Fully isolated Docker containers with no external access
+- Disposable virtual machines
+- CI runners with no access to production secrets or systems
+
+Running bypass mode on a developer laptop or a machine with access to production credentials is a significant security risk.
+
+## Keep CLAUDE.md Updated
+
+Your `CLAUDE.md` is only as useful as it is current. When your tech stack changes, you adopt new conventions, or you find Claude Code making the same mistake repeatedly — update `CLAUDE.md` immediately. A stale memory file actively misleads the agent.
+
+```
+/memory
+```
+
+Use the `/memory` command to update it from within any session.

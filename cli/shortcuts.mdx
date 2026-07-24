@@ -1,0 +1,81 @@
+---
+title: "Claude Code Keyboard Shortcuts and Input Tips"
+sidebarTitle: "Shortcuts"
+description: "Keyboard shortcuts, multi-line input techniques, and terminal interaction tips for Claude Code. Speed up your workflow with these built-in hotkeys."
+---
+
+Claude Code's interactive mode includes a full set of keyboard shortcuts for navigating sessions, editing prompts, and controlling execution. This page covers every shortcut and input technique to help you move faster in the terminal.
+
+## Keyboard Shortcuts
+
+| Shortcut | Action |
+|---|---|
+| `Ctrl + C` | Interrupt the current tool execution or cancel the current input |
+| `Ctrl + D` | Exit the session safely |
+| `Ctrl + L` | Clear the terminal screen (preserves session context) |
+| `Esc Esc` | Edit the most recent message (press Escape twice) |
+| `Shift + Tab` | Cycle through permission modes (manual → acceptEdits → auto → plan) |
+| `↑ / ↓` | Navigate through input history |
+| `Meta + W` (or `Alt + W`) | Ignore an auto-triggered Dynamic Workflow for the current prompt |
+
+## Multi-line Input
+
+For prompts that span multiple lines, you have two options:
+
+**Backslash continuation** — end a line with `\` and press Enter to continue on the next line:
+```
+Refactor the authentication module: \
+use JWT tokens instead of sessions, \
+update all related tests
+```
+
+**Shift + Enter** — if your terminal supports it, press `Shift + Enter` for a literal newline. Run `/terminal-setup` to configure this for your terminal.
+
+**Ctrl + J** — alternative newline shortcut supported in most terminals.
+
+## Referencing Files and Directories
+
+Use the `@` symbol to reference specific files or directories in your prompt. This scopes Claude Code's attention precisely, reducing unnecessary scanning:
+
+```
+Analyze @src/auth/login.ts and suggest improvements
+```
+
+```
+Write tests for everything in @src/services/
+```
+
+You can reference multiple targets in the same prompt:
+```
+Look at @src/components and @src/styles — are the naming conventions consistent?
+```
+
+## Emoji Shortcode Completion
+
+Type `:` followed by a shortcode name (e.g., `:heart:`, `:check:`) to expand it to the corresponding emoji. This can be disabled in settings:
+
+```json
+{ "emojiCompletionEnabled": false }
+```
+
+## Dynamic Workflow Trigger
+
+When your prompt includes the word `workflow`, the input box displays a prompt at the bottom:
+
+```
+Dynamic workflow requested for this turn · meta+w to ignore
+```
+
+Press Enter to proceed with workflow orchestration, or `Meta + W` (`Alt + W` on Windows/Linux, `Option + W` on Mac) to run the prompt as a normal single-agent request.
+
+## Browsing History in /btw Mode
+
+When using `/btw` for a side-conversation, use the left and right arrow keys to scroll through previous answers in the side context without affecting the main conversation history.
+
+## Permission Prompt Controls
+
+When Claude Code asks for permission to execute an action, you can:
+- **Press Enter / Y** — approve this action
+- **Press N** — deny this specific action
+- **Press A** — approve all remaining actions of this type in the session
+- **Press Shift + Tab** — switch to a different permission mode globally

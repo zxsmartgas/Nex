@@ -1,20 +1,72 @@
 ---
-title: "Introduction"
-description: "Welcome to your project"
+title: "Claude Code: AI Coding Agent for Your Terminal"
+sidebarTitle: "Home"
+description: "Claude Code is Anthropic's terminal AI agent. Automate coding tasks, orchestrate multi-agent workflows, and ship faster — right from your command line."
 ---
 
-Write a short description of your product here. What it does, who it's for, and what they can accomplish with it.
+Claude Code is a terminal-based AI coding agent built by Anthropic. It runs directly in your project directory, reads and writes your files, executes shell commands, and manages complex multi-step development tasks — from fixing bugs to orchestrating hundreds of parallel subagents. This documentation covers everything you need to install, configure, and get the most out of Claude Code.
 
-<Tip>
-  Ready to make this your own? Start by editing this page. Update your `docs.json` file to customize your site. Then fill out the [Quickstart](/quickstart) page.
-</Tip>
+<CardGroup cols={2}>
+  <Card title="Installation" icon="download" href="/installation">
+    Install Claude Code on macOS, Linux, or Windows in under a minute using the official installer.
+  </Card>
+  <Card title="Authentication" icon="key" href="/authentication">
+    Connect Claude Code to your Anthropic account, API key, or enterprise cloud provider.
+  </Card>
+  <Card title="CLI Reference" icon="terminal" href="/cli/options">
+    Full reference for every flag, subcommand, and option available in the Claude Code CLI.
+  </Card>
+  <Card title="Dynamic Workflows" icon="bolt" href="/guides/dynamic-workflows">
+    Orchestrate up to 1,000 parallel subagents to tackle complex, multi-step development tasks.
+  </Card>
+</CardGroup>
 
-<Card title="Quickstart" icon="rocket" href="/quickstart">
-  This card links to the quickstart page in your project.
-</Card>
-<Card title="Components" icon="puzzle-piece" href="https://mintlify.com/docs/components">
-  Add cards, callouts, steps, tabs, and more to design and structure your pages.
-</Card>
-<Card title="Settings" icon="gear" href="https://mintlify.com/docs/organize/settings">
-  Set your site name, branding, and navigation in the `docs.json` file.
-</Card>
+## Get Up and Running
+
+<Steps>
+  <Step title="Install Claude Code">
+    Run the official installer for your platform:
+
+    **macOS / Linux:**
+    ```bash
+    curl -fsSL https://claude.ai/install.sh | bash
+    ```
+
+    **Windows (PowerShell):**
+    ```powershell
+    irm https://claude.ai/install.ps1 | iex
+    ```
+  </Step>
+  <Step title="Authenticate">
+    Launch Claude Code and sign in when prompted:
+    ```bash
+    claude
+    ```
+    Your browser will open automatically for authentication. For headless environments, use `claude setup-token` to authenticate with a long-lived token.
+  </Step>
+  <Step title="Start coding">
+    Navigate to any project directory and start Claude Code:
+    ```bash
+    cd my-project
+    claude
+    ```
+    Ask Claude Code to explain the codebase, fix a bug, write tests, or kick off a full refactor — it handles the rest.
+  </Step>
+</Steps>
+
+## Explore the Docs
+
+<CardGroup cols={2}>
+  <Card title="CLAUDE.md" icon="file-lines" href="/concepts/claude-md">
+    Set up persistent project memory so Claude Code always knows your conventions and constraints.
+  </Card>
+  <Card title="Permissions" icon="shield-check" href="/concepts/permissions">
+    Understand and configure how Claude Code asks for approval before reading, writing, or running commands.
+  </Card>
+  <Card title="Slash Commands" icon="slash" href="/cli/slash-commands">
+    Use in-session commands like /model, /compact, /review, and /fork to control Claude Code interactively.
+  </Card>
+  <Card title="Best Practices" icon="star" href="/guides/best-practices">
+    Tips for structuring tasks, managing context, and getting the most reliable results from Claude Code.
+  </Card>
+</CardGroup>

@@ -1,0 +1,240 @@
+---
+title: "Claude Code CLI Flags and Options Reference"
+sidebarTitle: "CLI Options"
+description: "Complete reference for all Claude Code command-line flags. Covers permissions, session management, model selection, output formats, and debugging options."
+---
+
+The `claude` command accepts a wide range of flags that control permissions, session behavior, model selection, output format, and more. This page is the complete reference for every supported option. Flags can be combined freely — for example, `claude -p "fix tests" --model sonnet --output-format json` runs a task non-interactively with a specific model and structured output.
+
+## Usage
+
+```bash
+claude [flags] [prompt]
+claude -p "<prompt>" [flags]
+```
+
+Without `-p`, Claude Code starts an interactive session. With `-p`, it runs the prompt non-interactively and exits.
+
+## Security & Permissions
+
+<ParamField body="--permission-mode" type="string">
+  Sets the permission mode for the session. Options: `manual` (default), `acceptEdits`, `auto`, `bypassPermissions`, `dontAsk`, `plan`.
+
+  ```bash
+  claude --permission-mode plan
+  ```
+</ParamField>
+
+<ParamField body="--allowed-tools" type="string...">
+  Whitelist of tools Claude Code may use. Supports wildcard patterns in parentheses (e.g., `Bash(git *)`).
+
+  ```bash
+  claude --allowed-tools "Bash(git *) Edit Read"
+  ```
+</ParamField>
+
+<ParamField body="--disallowed-tools" type="string...">
+  Blacklist of tools that Claude Code may not use.
+
+  ```bash
+  claude --disallowed-tools "Bash"
+  ```
+</ParamField>
+
+<ParamField body="--dangerously-skip-permissions" type="boolean">
+  Bypasses all permission checks. Use only in fully isolated sandboxes.
+
+  ```bash
+  claude -p "run build" --dangerously-skip-permissions
+  ```
+</ParamField>
+
+<ParamField body="--tools" type="string...">
+  Override the set of available built-in tools. Pass `""` to disable all tools, `default` to enable all, or a comma-separated list of specific tools.
+</ParamField>
+
+## Session Management
+
+<ParamField body="-p, --print" type="string">
+  Non-interactive mode. Runs the given prompt, prints the result, and exits immediately.
+
+  ```bash
+  claude -p "summarize the README"
+  ```
+</ParamField>
+
+<ParamField body="-c, --continue" type="boolean">
+  Continues the most recent active session in the current directory.
+
+  ```bash
+  claude -c
+  ```
+</ParamField>
+
+<ParamField body="-r, --resume" type="string">
+  Resumes a specific session by ID or search query. Without an argument, opens an interactive session picker.
+
+  ```bash
+  claude -r "auth-fix"
+  ```
+</ParamField>
+
+<ParamField body="--fork-session" type="boolean">
+  When resuming or continuing, creates a new session ID instead of modifying the original. Preserves the original session history.
+
+  ```bash
+  claude -c --fork-session
+  ```
+</ParamField>
+
+<ParamField body="--from-pr" type="string">
+  Resumes a session associated with a GitHub PR number or URL.
+
+  ```bash
+  claude --from-pr 42
+  ```
+</ParamField>
+
+<ParamField body="--no-session-persistence" type="boolean">
+  Disables session storage. The session will not be saved and cannot be resumed. Only valid in `-p` mode.
+</ParamField>
+
+<ParamField body="--session-id" type="string">
+  Forces a specific UUID as the session ID for this run.
+</ParamField>
+
+## Model & Reasoning
+
+<ParamField body="--model" type="string">
+  Selects the model for this session. Accepts short aliases (`sonnet`, `opus`, `fable`) or full model names.
+
+  ```bash
+  claude --model opus
+  ```
+</ParamField>
+
+<ParamField body="--fallback-model" type="string">
+  Comma-separated list of fallback models to try if the primary is unavailable. Only valid in `-p` mode.
+
+  ```bash
+  claude -p "..." --fallback-model "fable,opus"
+  ```
+</ParamField>
+
+<ParamField body="--effort" type="string">
+  Sets the reasoning depth. Options: `low`, `medium`, `high`, `xhigh`, `max`.
+
+  ```bash
+  claude --effort xhigh
+  ```
+</ParamField>
+
+<ParamField body="--system-prompt" type="string">
+  Overrides the system prompt for this session.
+
+  ```bash
+  claude --system-prompt "You are a senior Rust developer"
+  ```
+</ParamField>
+
+<ParamField body="--append-system-prompt" type="string">
+  Appends additional instructions to the default system prompt.
+
+  ```bash
+  claude --append-system-prompt "Always write ES6"
+  ```
+</ParamField>
+
+<ParamField body="--exclude-dynamic-system-prompt-sections" type="boolean">
+  Moves dynamic system prompt sections (CWD, environment variables, git status) to the first user message. Significantly improves prompt cache hit rate for automated pipelines.
+</ParamField>
+
+<ParamField body="--max-budget-usd" type="number">
+  Maximum API spend in USD for this non-interactive run. Claude Code exits when the budget is exhausted.
+
+  ```bash
+  claude -p "refactor core" --max-budget-usd 2.50
+  ```
+</ParamField>
+
+## Workspace & Environment
+
+<ParamField body="--add-dir" type="string...">
+  Adds additional directories to this session's working context.
+
+  ```bash
+  claude --add-dir ../libs ../assets
+  ```
+</ParamField>
+
+<ParamField body="--worktree" type="string">
+  Creates a new Git worktree for this session. Enables isolated parallel development.
+
+  ```bash
+  claude --worktree feature/auth-upgrade
+  ```
+</ParamField>
+
+<ParamField body="--tmux" type="boolean">
+  Launches the session inside a new tmux pane. Pairs well with `--worktree`.
+
+  ```bash
+  claude --worktree dev --tmux
+  ```
+</ParamField>
+
+<ParamField body="--bare" type="boolean">
+  Minimal mode: skips hooks, LSP, plugins, global CLAUDE.md scanning, and keychain credentials. Uses environment variable auth only.
+</ParamField>
+
+<ParamField body="--safe-mode" type="boolean">
+  Disables all user customizations (CLAUDE.md, skills, plugins, hooks, MCP). Useful for diagnosing unexpected behavior.
+</ParamField>
+
+<ParamField body="--ide" type="boolean">
+  Auto-connects to a locally detected IDE (if exactly one is running).
+</ParamField>
+
+## Input & Output
+
+<ParamField body="--input-format" type="string">
+  Input stream format for `-p` mode. Options: `text` (default), `stream-json`.
+</ParamField>
+
+<ParamField body="--output-format" type="string">
+  Output format for `-p` mode. Options: `text` (default), `json`, `stream-json`.
+
+  ```bash
+  claude -p "analyze src/" --output-format json
+  ```
+</ParamField>
+
+<ParamField body="--json-schema" type="string">
+  A JSON Schema string. Claude Code's output will be validated against this schema, enforcing structured output.
+
+  ```bash
+  claude -p "find bugs" --json-schema '{"type":"object","properties":{"bugs":{"type":"array"}}}'
+  ```
+</ParamField>
+
+<ParamField body="--file" type="string...">
+  Downloads files from cloud storage into the working directory at session start. Format: `file_id:path`.
+</ParamField>
+
+## Debugging
+
+<ParamField body="-d, --debug" type="string">
+  Enables debug logging. Optionally accepts a filter string (e.g., `api,hooks` or `!1p`).
+
+  ```bash
+  claude -d api
+  ```
+</ParamField>
+
+<ParamField body="--debug-file" type="string">
+  Writes debug logs to a file. Implicitly enables `--debug`.
+
+  ```bash
+  claude --debug-file ./debug.log
+  ```
+</ParamField>

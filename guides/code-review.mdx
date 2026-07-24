@@ -1,0 +1,108 @@
+---
+title: "AI Code Review and Security Auditing with Claude Code"
+sidebarTitle: "Code Review"
+description: "Use Claude Code to review code quality, audit for security vulnerabilities, and analyze GitHub PRs. Covers /review, /security-review, /diff, and claude ultrareview."
+---
+
+Claude Code offers several layers of code review — from quick inline change inspection to deep multi-agent security audits across entire branches. Use these tools before committing, before merging a PR, or as part of a CI pipeline to catch issues early.
+
+## Review Your Current Changes
+
+Before committing, inspect and review everything Claude Code has changed in your working directory:
+
+### /diff
+
+Open an interactive diff of all current workspace changes:
+
+```
+/diff
+```
+
+This shows every file modification in a readable format so you can verify what the agent has done before accepting.
+
+### /review
+
+Ask Claude Code to review the current changes for code quality, logic errors, and adherence to your project conventions:
+
+```
+/review
+```
+
+The review considers your `CLAUDE.md` conventions when assessing the changes.
+
+### /security-review
+
+Run a security-focused audit on the current workspace:
+
+```
+/security-review
+```
+
+This scans for:
+- Hardcoded secrets and API keys
+- SQL injection vulnerabilities
+- Insecure deserialization
+- Sensitive data exposure
+- Common OWASP Top 10 patterns
+
+## Background Code Review
+
+For a deeper analysis that doesn't interrupt your main workflow:
+
+```
+/code-review
+```
+
+This triggers an asynchronous background subagent to perform a comprehensive review. Your main conversation history stays clean. Check progress with `/agents`.
+
+## Review GitHub Pull Requests
+
+### Pull PR Comments into Your Session
+
+Bring your GitHub PR review comments directly into your terminal:
+
+```
+/pr-comments
+```
+
+This fetches all open review comments from the associated PR and displays them in-session so you can address feedback without switching to the browser.
+
+### Resume a Session from a PR
+
+If you previously worked on a PR in a Claude Code session, resume from exactly where you left off:
+
+```bash
+claude --from-pr 42
+```
+
+### Ultrareview: Multi-Agent Deep Review
+
+For production-ready code or before important merges, run `claude ultrareview` for a thorough multi-agent review:
+
+```bash
+# Review current branch vs. main
+claude ultrareview
+
+# Review against a specific base branch
+claude ultrareview --base develop
+
+# Review a specific PR number
+claude ultrareview 42
+```
+
+Ultrareview uses cloud-hosted multi-agent analysis to perform deep static code review, security auditing, and quality assessment. Results are printed with specific file references and severity levels.
+
+## Plan Mode for Safe Changes
+
+When you want Claude Code to generate a change plan for human review before touching any files, start your session in Plan Mode:
+
+```bash
+claude --permission-mode plan
+```
+
+Or switch mid-session with:
+```
+/permissions
+```
+
+In Plan Mode, Claude Code presents every proposed action for approval before executing. This is the safest way to let the agent work on critical code.

@@ -1,0 +1,165 @@
+---
+title: "Claude Code FAQ: Common Questions and Answers"
+sidebarTitle: "FAQ"
+description: "Answers to frequently asked questions about Claude Code installation, authentication, permissions, model selection, context management, and troubleshooting."
+---
+
+Answers to the most common questions about using Claude Code. If you run into something not covered here, run `claude doctor` to diagnose your installation and check the [official documentation](https://docs.anthropic.com/en/docs/claude-code/overview).
+
+## Installation & Setup
+
+<AccordionGroup>
+  <Accordion title="Can I still install Claude Code via npm?">
+    The npm global install path (`npm install -g @anthropic-ai/claude-code`) has been officially deprecated. Use the native installer instead:
+
+    **macOS / Linux:**
+    ```bash
+    curl -fsSL https://claude.ai/install.sh | bash
+    ```
+
+    **Windows:**
+    ```powershell
+    irm https://claude.ai/install.ps1 | iex
+    ```
+  </Accordion>
+  <Accordion title="Does Claude Code work on Windows without WSL?">
+    Yes, but with limitations. Native Windows via Git Bash is supported, but some shell command compatibility issues may arise. Anthropic recommends running Claude Code inside WSL2 for the best experience on Windows.
+  </Accordion>
+  <Accordion title="How do I check if my installation is healthy?">
+    Run:
+    ```bash
+    claude doctor
+    ```
+    This checks your binary, credentials, network connectivity, and MCP engine status.
+  </Accordion>
+  <Accordion title="How do I update Claude Code?">
+    ```bash
+    claude update
+    ```
+    This fetches the latest stable release and installs it automatically.
+  </Accordion>
+</AccordionGroup>
+
+## Authentication
+
+<AccordionGroup>
+  <Accordion title="How do I authenticate without a browser (headless / CI)?">
+    Use `claude setup-token` to enter a long-lived auth token:
+    ```bash
+    claude setup-token
+    ```
+    Or set your API key as an environment variable:
+    ```bash
+    export ANTHROPIC_API_KEY=sk-ant-...
+    ```
+  </Accordion>
+  <Accordion title="I'm getting 401 errors after a long session. What do I do?">
+    This usually happens after OAuth token rotation on Bedrock/Vertex/Foundry. Run:
+    ```
+    /logout
+    /login
+    ```
+    Re-authenticating refreshes the token and clears the error.
+  </Accordion>
+  <Accordion title="Can I use Claude Code with Amazon Bedrock or Google Vertex AI?">
+    Yes. Configure your cloud provider credentials (AWS CLI profile/instance role for Bedrock, `gcloud auth application-default login` for Vertex) and select the appropriate provider during `claude` login.
+  </Accordion>
+</AccordionGroup>
+
+## Models & Behavior
+
+<AccordionGroup>
+  <Accordion title="What is the default model?">
+    As of v2.1.197, Claude Sonnet 5 is the default model. It has a 1M-token context window and strong coding and reasoning capabilities. Switch models with `/model` inside a session or `--model` on the command line.
+  </Accordion>
+  <Accordion title="What's the difference between /effort ultracode and ultrathink?">
+    - **`/effort ultracode`** — Sets `xhigh` reasoning **and** enables Dynamic Workflow orchestration for the **entire session**. Increases token usage significantly.
+    - **`ultrathink`** — A keyword in a single prompt that maximizes reasoning depth for **that one turn only**. No workflow orchestration, no session-wide effect.
+  </Accordion>
+  <Accordion title="How do I switch models mid-session?">
+    Use the `/model` slash command:
+    ```
+    /model sonnet
+    /model opus
+    ```
+    Or type `/model` with no argument to see available options.
+  </Accordion>
+</AccordionGroup>
+
+## Context & Performance
+
+<AccordionGroup>
+  <Accordion title="My session is getting slow. What should I do?">
+    Run `/context` to see how much of your context window is used. If it's high, run `/compact` to compress the history into a summary. This usually restores full performance without losing important state.
+  </Accordion>
+  <Accordion title="How do I start fresh without losing the conversation?">
+    Use `/compact` to compress rather than clear. If you truly want a clean slate, use `/clear` (or its aliases `/reset` and `/new`).
+  </Accordion>
+  <Accordion title="How do I resume a previous session?">
+    ```bash
+    # Open interactive session picker
+    claude -r
+
+    # Resume by search term
+    claude -r "auth-fix"
+
+    # Continue the most recent session
+    claude -c
+    ```
+  </Accordion>
+</AccordionGroup>
+
+## Permissions & Safety
+
+<AccordionGroup>
+  <Accordion title="What is Plan Mode and when should I use it?">
+    In Plan Mode (`--permission-mode plan`), Claude Code presents a detailed plan of every action it intends to take before executing anything. Use it for high-stakes changes — large refactors, critical infrastructure files, or any time you want a full preview before files are touched.
+  </Accordion>
+  <Accordion title="Is it safe to use --dangerously-skip-permissions?">
+    Only in fully isolated, sandboxed environments (Docker containers without external access, disposable VMs). Never on a developer machine or any system with access to production data or credentials. This flag removes all safety checks.
+  </Accordion>
+  <Accordion title="How do I prevent Claude Code from modifying certain directories?">
+    Add explicit constraints to your `CLAUDE.md`:
+    ```markdown
+    ## Off-Limits Directories
+    - `infra/` — READ ONLY, do not modify
+    - `prisma/migrations/` — do not modify migration files
+    ```
+    For session-level enforcement, use `--allowed-tools` to restrict which operations are permitted.
+  </Accordion>
+</AccordionGroup>
+
+## MCP & Integrations
+
+<AccordionGroup>
+  <Accordion title="What is MCP and how do I use it?">
+    MCP (Model Context Protocol) lets Claude Code connect to external tools and data sources — GitHub, databases, internal wikis, etc. Configure MCP servers in your project's `.mcp.json` file using:
+    ```bash
+    claude mcp configure
+    ```
+    Or manage connections from within a session with `/mcp`.
+  </Accordion>
+  <Accordion title="An MCP server keeps failing to authenticate. What do I do?">
+    Use the MCP login command:
+    ```bash
+    claude mcp login <server-name>
+    ```
+    Claude Code will automatically retry and reconnect after successful authentication. For persistent failures, run `claude mcp list` to check the server's connection status.
+  </Accordion>
+</AccordionGroup>
+
+## Troubleshooting
+
+<AccordionGroup>
+  <Accordion title="Claude Code crashes when I start it. What should I check?">
+    1. Run `claude doctor` for a full health check.
+    2. Check `.claude.json` — ensure `enabledMcpServers` and `disabledMcpServers` are arrays, not other types.
+    3. Try `claude --safe-mode` to start with all user customizations disabled and isolate the issue.
+  </Accordion>
+  <Accordion title="Claude Code deleted files I didn't want deleted. How do I recover?">
+    Claude Code works within your git repository. Use `git status` and `git checkout` to restore any accidentally modified or deleted files. Enable Plan Mode before future sessions to review all proposed changes before they execute.
+  </Accordion>
+  <Accordion title="How do I report a bug?">
+    Visit the [official Claude Code documentation](https://docs.anthropic.com/en/docs/claude-code/overview) for support channels and bug reporting. Include your `claude --version` output and the output of `claude doctor` in any bug report.
+  </Accordion>
+</AccordionGroup>
