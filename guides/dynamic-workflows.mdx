@@ -1,7 +1,7 @@
 ---
-title: "Dynamic Workflows: Orchestrate Parallel Agents in Claude Code"
+title: "Claude Code Dynamic Workflows: Run Parallel Agents"
 sidebarTitle: "Dynamic Workflows"
-description: "Claude Code Dynamic Workflows generate and run JavaScript orchestration scripts that coordinate up to 1,000 parallel subagents for complex, large-scale development tasks."
+description: "Claude Code Dynamic Workflows coordinate up to 1,000 parallel subagents for complex tasks. Learn triggers, limits, and Ultracode vs Ultrathink differences."
 ---
 
 Dynamic Workflows let Claude Code tackle tasks that are too large or complex for a single agent to handle sequentially. When triggered, Claude Code automatically generates a JavaScript orchestration script, tests it, and uses it to coordinate up to 1,000 parallel subagents — each working on a slice of the overall task simultaneously. This page explains how Dynamic Workflows work, how to trigger them, and when to use them.
@@ -87,10 +87,14 @@ Use `ultrathink` in a prompt when you need deep reasoning on a single question. 
 
 To protect against runaway usage, Dynamic Workflows have built-in caps:
 
-- Maximum **200 WebSearch calls** per session
-- Maximum **200 subagent spawns** per session
-- Maximum **16 concurrent** subagents at any time
-- Nested subagent spawning is blocked without explicit approval
+| Limit | Value |
+|---|---|
+| WebSearch calls per session | 200 |
+| Subagent spawns per session | 200 |
+| Max concurrent subagents | 16 |
+| Max total subagents (all types) | 1,000 |
+
+Nested subagent spawning is blocked without explicit approval.
 
 ## Example Use Cases
 

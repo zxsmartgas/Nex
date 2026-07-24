@@ -1,7 +1,7 @@
 ---
 title: "Claude Code Settings: Configure Project and Global Behavior"
 sidebarTitle: "Settings"
-description: "Claude Code reads settings from three config files in priority order. Learn where each file lives, what you can configure, and how team settings are shared."
+description: "Claude Code reads settings from three config files in priority order. Learn where each file lives, what to configure, and how to share team settings."
 ---
 
 Claude Code's behavior can be configured at three levels: your personal global settings, your team's shared project settings, and your local project overrides. Understanding which file to edit — and in what order settings take effect — lets you set defaults for yourself while still respecting team conventions.
@@ -48,6 +48,7 @@ You can also edit the JSON files directly in any text editor.
     - `acceptEdits` — auto-accepts file edits, prompts for shell commands
     - `auto` — runs most actions automatically (use with caution)
     - `plan` — presents a plan for review before executing anything
+    - `bypassPermissions` — skips all permission checks (sandboxed/CI environments only)
   </Accordion>
   <Accordion title="disableAutoMode — Opt out of Auto Mode on cloud providers">
     On Bedrock, Vertex AI, and Foundry, Auto Mode is enabled by default. Set this to `true` to require manual approval:

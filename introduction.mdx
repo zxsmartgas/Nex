@@ -1,7 +1,7 @@
 ---
-title: "Claude Code: Terminal AI Agent for Developers"
+title: "Claude Code — Anthropic's Terminal AI Coding Agent"
 sidebarTitle: "Introduction"
-description: "Claude Code is Anthropic's terminal AI coding agent. Run it in any project directory to read files, execute commands, and automate complex development workflows."
+description: "Claude Code is Anthropic's terminal AI coding agent. Run it in any project to read files, execute commands, and automate complex development workflows."
 ---
 
 Claude Code is a terminal-based AI coding agent built by Anthropic. Unlike chat-based AI tools, Claude Code operates directly inside your development environment — it reads and writes your project files, executes shell commands, runs tests, manages git branches, and can orchestrate hundreds of parallel subagents to complete large-scale tasks. This page introduces what Claude Code can do and how it fits into your workflow.
@@ -50,13 +50,13 @@ For automated pipelines, use `claude -p "<prompt>"` (non-interactive mode) to ru
     Ask Claude Code to write unit tests for a module, run them, and automatically fix any failures — all within a single session.
   </Accordion>
   <Accordion title="Code review and security audits">
-    Use `/review` or `claude ultrareview` to get AI-powered feedback on your current changes or a PR, including security vulnerability scanning.
+    Run Claude Code against your current changes or a PR to get AI-powered feedback, spot logic errors, and surface potential security vulnerabilities.
   </Accordion>
   <Accordion title="Automated CI/CD analysis">
-    Run Claude Code in non-interactive mode (`-p`) with structured JSON output (`--json-schema`) to integrate AI analysis into your build pipeline.
+    Run Claude Code in non-interactive mode (`claude -p "..."`) to integrate AI analysis into your build pipeline — no browser or interactive session required.
   </Accordion>
   <Accordion title="Multi-task parallel development">
-    Combine `--worktree` with `--tmux` to spin up isolated git branches and terminal sessions for multiple features simultaneously.
+    Use Claude Code's multi-agent orchestration to run several independent tasks in parallel, each working in its own context, and merge the results when complete.
   </Accordion>
 </AccordionGroup>
 

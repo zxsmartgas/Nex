@@ -1,7 +1,7 @@
 ---
-title: "Claude Code CLI Flags and Options Reference"
+title: "Claude Code CLI Flags and Options Complete Reference"
 sidebarTitle: "CLI Options"
-description: "Complete reference for all Claude Code command-line flags. Covers permissions, session management, model selection, output formats, and debugging options."
+description: "Complete reference for all Claude Code CLI flags. Covers permissions, session management, model selection, output formats, and debugging options."
 ---
 
 The `claude` command accepts a wide range of flags that control permissions, session behavior, model selection, output format, and more. This page is the complete reference for every supported option. Flags can be combined freely — for example, `claude -p "fix tests" --model sonnet --output-format json` runs a task non-interactively with a specific model and structured output.
@@ -46,6 +46,14 @@ Without `-p`, Claude Code starts an interactive session. With `-p`, it runs the 
 
   ```bash
   claude -p "run build" --dangerously-skip-permissions
+  ```
+</ParamField>
+
+<ParamField body="--allow-dangerously-skip-permissions" type="boolean">
+  Explicitly opts in to allowing `--dangerously-skip-permissions` to be passed. Some environments require this flag as a separate acknowledgment before `--dangerously-skip-permissions` takes effect, providing a two-flag confirmation that you understand the risks.
+
+  ```bash
+  claude -p "run build" --allow-dangerously-skip-permissions --dangerously-skip-permissions
   ```
 </ParamField>
 
@@ -147,6 +155,14 @@ Without `-p`, Claude Code starts an interactive session. With `-p`, it runs the 
 
 <ParamField body="--exclude-dynamic-system-prompt-sections" type="boolean">
   Moves dynamic system prompt sections (CWD, environment variables, git status) to the first user message. Significantly improves prompt cache hit rate for automated pipelines.
+</ParamField>
+
+<ParamField body="--prompt-suggestions" type="boolean">
+  Enables or disables inline prompt suggestions that appear below the input field. Pass `--prompt-suggestions` to enable or `--no-prompt-suggestions` to disable. On by default in interactive mode; automatically disabled in `-p` mode.
+
+  ```bash
+  claude --no-prompt-suggestions
+  ```
 </ParamField>
 
 <ParamField body="--max-budget-usd" type="number">

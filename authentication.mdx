@@ -1,7 +1,7 @@
 ---
 title: "Authenticate Claude Code with Your Anthropic Account"
 sidebarTitle: "Authentication"
-description: "Connect Claude Code to your Anthropic account, API key, Bedrock, or Vertex AI. Covers interactive login, headless token setup, and enterprise cloud providers."
+description: "Connect Claude Code to your Anthropic account, API key, Bedrock, or Vertex AI. Covers interactive login, headless setup, and enterprise cloud providers."
 ---
 
 Claude Code supports several authentication modes depending on how you access Anthropic's models. For most developers, browser-based login is the fastest path. Teams and enterprises can connect via API key, Amazon Bedrock, Google Vertex AI, or Azure AI Foundry. This page covers every authentication method and how to switch between them.
@@ -89,7 +89,7 @@ This command shows your current identity, provider, and session status. Use it f
     Use `claude setup-token` for a token-based flow that doesn't require a browser. Make sure your terminal is not blocking external process launches.
   </Accordion>
   <Accordion title="401 errors after token refresh">
-    This can happen in Auto Mode on Bedrock/Vertex after OAuth token rotation. Run `claude doctor` to diagnose, then `/logout` and `/login` to re-authenticate.
+    This can happen on Bedrock or Vertex AI after an OAuth token rotation. Run `claude doctor` to diagnose, then `/logout` and `/login` to re-authenticate.
   </Accordion>
   <Accordion title="SSL certificate errors">
     Claude Code will show a clear diagnostic message with suggested fixes. Check your corporate proxy configuration or contact your network admin.

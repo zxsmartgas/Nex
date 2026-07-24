@@ -1,7 +1,7 @@
 ---
 title: "Multi-Agent and Parallel Development with Claude Code"
 sidebarTitle: "Multi-Agent"
-description: "Run parallel Claude Code sessions with Git worktrees and tmux. Manage background agents, fork sessions, and coordinate independent workstreams without conflicts."
+description: "Run parallel Claude Code sessions with Git worktrees and tmux. Manage background agents, fork sessions, and coordinate workstreams without conflicts."
 ---
 
 Claude Code supports multiple parallel development patterns — from independent terminal sessions on separate git branches to coordinated subagent pipelines. This guide covers how to run multiple isolated workstreams simultaneously, manage background agents, and keep parallel tasks from interfering with each other.
@@ -71,8 +71,9 @@ claude agents stop <ID>
 
 To prevent resource exhaustion, Claude Code enforces these hard limits:
 
-- **20 concurrent subagent tasks** maximum per session
+- **16 concurrent subagent tasks** maximum at any time
 - **200 total subagent spawns** per session
+- **1,000 maximum total** subagents across all types
 - Nested subagent spawning requires explicit user approval
 
 ## Practical Patterns

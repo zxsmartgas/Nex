@@ -1,5 +1,5 @@
 ---
-title: "Claude Code Best Practices for Reliable Results"
+title: "Claude Code Best Practices for Safe, Reliable Results"
 sidebarTitle: "Best Practices"
 description: "Best practices for structuring tasks, managing context, setting boundaries, and getting consistent, high-quality results from Claude Code across projects."
 ---
@@ -108,13 +108,17 @@ If the experiment doesn't work out, discard the worktree. If it does, merge it n
 
 ## Avoid `--dangerously-skip-permissions` on Real Machines
 
-Bypass mode removes all safety checks. Reserve it exclusively for:
+<Warning>
+`--dangerously-skip-permissions` removes **all** safety checks. Running bypass mode on a developer laptop or any machine with access to production credentials is a significant security risk — the agent can execute any shell command without prompting for approval.
+</Warning>
 
-- Fully isolated Docker containers with no external access
+Reserve bypass mode exclusively for:
+
+- Fully isolated Docker containers with no external network access
 - Disposable virtual machines
 - CI runners with no access to production secrets or systems
 
-Running bypass mode on a developer laptop or a machine with access to production credentials is a significant security risk.
+If you need a less restrictive mode for day-to-day work, use `bypassPermissions` in the permission mode table above instead of skipping permissions entirely.
 
 ## Keep CLAUDE.md Updated
 
